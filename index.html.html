@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 24.8.1.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="00:00:00"/>
+	<style type="text/css">
+		@page { size: 8.27in 11.69in; margin: 0.79in }
+		p { line-height: 115%; margin-bottom: 0.1in; background: transparent }
+		pre { background: transparent }
+		pre.western { font-family: "Liberation Mono", monospace; font-size: 10pt }
+		pre.cjk { font-family: "NSimSun", monospace; font-size: 10pt }
+		pre.ctl { font-family: "Liberation Mono", monospace; font-size: 10pt }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><pre class="western">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;Wizarding Valentine: A Magical Journey&lt;/title&gt;
+    &lt;!-- Tailwind CSS --&gt;
+    &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+    &lt;!-- Google Fonts --&gt;
+    &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&amp;family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;family=Great+Vibes&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+    &lt;style&gt;
+        :root {
+            --gold: #D4AF37;
+            --parchment: #f4e4bc;
+            --dark: #0a0a0a;
+        }
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Playfair Display', serif;
+            color: white;
+        }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-vibes { font-family: 'Great Vibes', cursive; }
+        .text-gold { color: var(--gold); }
+        .border-gold { border-color: var(--gold); }
+        .bg-gold { background-color: var(--gold); }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+        /* Parchment Texture */
+        .parchment-bg {
+            background-color: var(--parchment);
+            background-image: url('https://www.transparenttextures.com/patterns/parchment.png');
+        }
+
+        /* Lighting Effect for Lumos */
+        .lumos-mask {
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+        }
+
+        /* Responsive scaling */
+        .page-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    &lt;/style&gt;
+
+    &lt;!-- Import Map for ESM usage without a build step --&gt;
+    &lt;script type=&quot;importmap&quot;&gt;
+    {
+      &quot;imports&quot;: {
+        &quot;react&quot;: &quot;https://esm.sh/react@19.0.0&quot;,
+        &quot;react-dom&quot;: &quot;https://esm.sh/react-dom@19.0.0&quot;,
+        &quot;react-dom/client&quot;: &quot;https://esm.sh/react-dom@19.0.0/client&quot;,
+        &quot;framer-motion&quot;: &quot;https://esm.sh/framer-motion@11.11.17&quot;,
+        &quot;@google/genai&quot;: &quot;https://esm.sh/@google/genai@1.41.0&quot;,
+        &quot;htm&quot;: &quot;https://esm.sh/htm@3.1.1&quot;,
+        &quot;lucide-react&quot;: &quot;https://esm.sh/lucide-react@0.454.0&quot;
+      }
+    }
+    &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+
+    &lt;script type=&quot;module&quot;&gt;
+        import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+        import ReactDOM from 'react-dom/client';
+        import { motion, AnimatePresence } from 'framer-motion';
+        import { GoogleGenAI } from &quot;@google/genai&quot;;
+        import htm from 'htm';
+        import * as Lucide from 'lucide-react';
+
+        const html = htm.bind(React.createElement);
+
+        // --- Configuration ---
+        const CONFIG = {
+            STORY_PAGES: [
+                { id: 1, title: &quot;Lumos Solemnis&quot;, description: &quot;Darkness falls upon the corridor. Ignite your wand to reveal the magic hidden within.&quot;, imagePath: &quot;https://images.unsplash.com/photo-1518709268805-4e9042af9f23&quot;, uniqueSoundUrl: &quot;https://www.soundjay.com/buttons/sounds/button-20.mp3&quot; },
+                { id: 2, title: &quot;The Sorting of Hearts&quot;, description: &quot;Step forward. The Sorting Hat sees not just your house, but your deepest devotions.&quot;, imagePath: &quot;https://images.unsplash.com/photo-1547891301-158ec3931dea&quot;, uniqueSoundUrl: &quot;https://www.soundjay.com/human/sounds/whisper-1.mp3&quot; },
+                { id: 3, title: &quot;Amortentia Brewing&quot;, description: &quot;Add the essence of spring, a lock of hair, and a drop of longing into the cauldron.&quot;, imagePath: &quot;https://images.unsplash.com/photo-1518155317743-a8ff43ea6f5f&quot;, uniqueSoundUrl: &quot;https://www.soundjay.com/nature/sounds/water-bubble-1.mp3&quot; },
+                { id: 4, title: &quot;The Marauder's Map&quot;, description: &quot;I solemnly swear that I am up to no good... and deeply in love.&quot;, imagePath: &quot;https://images.unsplash.com/photo-1524995997946-a1c2e315a42f&quot;, uniqueSoundUrl: &quot;https://www.soundjay.com/human/sounds/footsteps-4.mp3&quot; },
+                { id: 5, title: &quot;The Mirror of Erised&quot;, description: &quot;It shows not your face, but your heart's most desperate desire.&quot;, imagePath: &quot;https://images.unsplash.com/photo-1516035069371-29a1b244cc32&quot;, uniqueSoundUrl: &quot;https://www.soundjay.com/misc/sounds/wind-chime-1.mp3&quot; },
+                { id: 6, title: &quot;Expecto Patronum&quot;, description: &quot;Think of your happiest memory with them. Let the silver light protect your bond.&quot;, imagePath: &quot;https://images.unsplash.com/photo-1509248961158-e54f6934749c&quot;, uniqueSoundUrl: &quot;https://www.soundjay.com/misc/sounds/magic-chime-01.mp3&quot; },
+                { id: 7, title: &quot;Owl Post&quot;, description: &quot;A flutter of wings at the window. A letter sealed with crimson wax awaits.&quot;, imagePath: &quot;https://images.unsplash.com/photo-1516410529446-2c777cb7366d&quot;, uniqueSoundUrl: &quot;https://www.soundjay.com/misc/sounds/paper-rip-1.mp3&quot; },
+                { id: 8, title: &quot;The Unbreakable Vow&quot;, description: &quot;Always. A promise etched in magic, lasting beyond time itself.&quot;, imagePath: &quot;https://images.unsplash.com/photo-1518133910546-b6c2fb7d79e3&quot;, uniqueSoundUrl: &quot;https://www.soundjay.com/human/sounds/breath-1.mp3&quot; }
+            ],
+            SFX_PATHS: {
+                AMBIENT: &quot;https://www.soundjay.com/nature/sounds/river-1.mp3&quot;,
+                PAGE_TURN: &quot;https://www.soundjay.com/misc/sounds/page-flip-01.mp3&quot;,
+                WHOOSH: &quot;https://www.soundjay.com/misc/sounds/whoosh-01.mp3&quot;,
+                SPARKLE: &quot;https://www.soundjay.com/misc/sounds/magic-chime-02.mp3&quot;,
+                CLICK: &quot;https://www.soundjay.com/buttons/sounds/button-3.mp3&quot;
+            }
+        };
+
+        // --- Sub-Components ---
+
+        const NavButton = ({ direction, disabled, onClick }) =&gt; html`
+            &lt;button
+                onClick=${onClick}
+                disabled=${disabled}
+                className=&quot;pointer-events-auto px-8 py-3 rounded-full border border-gold text-gold font-cinzel transition-all hover:bg-gold hover:text-black disabled:opacity-0 group relative overflow-hidden&quot;
+            &gt;
+                &lt;span className=&quot;relative z-10&quot;&gt;${direction === 'prev' ? 'Previous' : 'Next'}&lt;/span&gt;
+                &lt;div className=&quot;absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity&quot; /&gt;
+            &lt;/button&gt;
+        `;
+
+        const SnitchMute = ({ isMuted, toggle }) =&gt; html`
+            &lt;button
+                onClick=${toggle}
+                className=&quot;fixed top-8 right-8 z-[100] transition-transform hover:scale-110 active:scale-95 flex items-center gap-4 group&quot;
+            &gt;
+                &lt;div className=&quot;text-gold font-cinzel text-xs opacity-0 group-hover:opacity-100 transition-opacity&quot;&gt;
+                    ${isMuted ? 'UNMUTE MAGIC' : 'MUTE MAGIC'}
+                &lt;/div&gt;
+                &lt;div className=&quot;relative w-12 h-12 flex items-center justify-center rounded-full bg-slate-200 shadow-[0_0_20px_rgba(212,175,55,0.4)] border-2 border-slate-400 overflow-visible&quot;&gt;
+                    &lt;${motion.div} 
+                        animate=${{ rotate: isMuted ? 0 : [0, 25, -25, 0] }}
+                        transition=${{ repeat: Infinity, duration: 0.15 }}
+                        className=&quot;absolute -left-10 w-12 h-5 bg-white/70 rounded-full opacity-60 origin-right border border-slate-300&quot;
+                    /&gt;
+                    &lt;${motion.div} 
+                        animate=${{ rotate: isMuted ? 0 : [0, -25, 25, 0] }}
+                        transition=${{ repeat: Infinity, duration: 0.15 }}
+                        className=&quot;absolute -right-10 w-12 h-5 bg-white/70 rounded-full opacity-60 origin-left border border-slate-300&quot;
+                    /&gt;
+                    &lt;${isMuted ? Lucide.VolumeX : Lucide.Volume2} size=${20} className=&quot;text-slate-700 relative z-10&quot; /&gt;
+                &lt;/div&gt;
+            &lt;/button&gt;
+        `;
+
+        // --- Page Components ---
+
+        const Page1 = () =&gt; {
+            const [pos, setPos] = useState({ x: 0, y: 0 });
+            return html`
+                &lt;div className=&quot;relative w-full h-full bg-black flex flex-col items-center justify-center p-8 text-center&quot;
+                    onMouseMove=${(e) =&gt; setPos({ x: e.clientX, y: e.clientY })}&gt;
+                    &lt;div className=&quot;lumos-mask&quot; style=${{ background: `radial-gradient(circle 220px at ${pos.x}px ${pos.y}px, transparent 0%, rgba(0,0,0,0.99) 100%)` }} /&gt;
+                    &lt;div className=&quot;max-w-3xl relative z-10&quot;&gt;
+                        &lt;h1 className=&quot;text-7xl font-cinzel mb-8 text-gold drop-shadow-lg&quot;&gt;Lumos Solemnis&lt;/h1&gt;
+                        &lt;p className=&quot;text-2xl text-slate-300 font-serif italic leading-relaxed&quot;&gt;
+                            &quot;In the deepest shadows, your love provides the spark. Ignite the light, and reveal the secrets etched in the dark.&quot;
+                        &lt;/p&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;fixed w-4 h-4 bg-white rounded-full blur-[2px] z-[60] pointer-events-none&quot;
+                        style=${{ left: pos.x - 2, top: pos.y - 2, boxShadow: '0 0 60px 20px rgba(255,255,255,0.8)' }} /&gt;
+                &lt;/div&gt;
+            `;
+        };
+
+        const Page2 = ({ onInteract }) =&gt; {
+            const [revealed, setRevealed] = useState(false);
+            return html`
+                &lt;div className=&quot;page-container bg-[#1a0f00]&quot;&gt;
+                    &lt;div className=&quot;flex flex-col items-center max-w-lg text-center&quot;&gt;
+                        &lt;${motion.div}
+                            whileHover=${{ scale: 1.05, rotate: [0, -2, 2, 0] }}
+                            className=&quot;cursor-pointer mb-12 relative&quot;
+                            onClick=${() =&gt; { setRevealed(true); onInteract(); }}
+                        &gt;
+                            &lt;img src=&quot;https://cdn-icons-png.flaticon.com/512/3233/3233816.png&quot; className=&quot;w-56 h-56 sepia brightness-90 contrast-125&quot; /&gt;
+                        &lt;/${motion.div}&gt;
+                        &lt;${AnimatePresence} mode=&quot;wait&quot;&gt;
+                            ${!revealed ? html`
+                                &lt;${motion.p} key=&quot;h&quot; initial=${{ opacity: 0 }} animate=${{ opacity: 1 }} className=&quot;text-gold font-cinzel text-xl tracking-widest&quot;&gt;
+                                    Click the hat to hear your soul's true house...
+                                &lt;/${motion.p}&gt;
+                            ` : html`
+                                &lt;${motion.div} key=&quot;r&quot; initial=${{ opacity: 0, y: 20 }} animate=${{ opacity: 1, y: 0 }}&gt;
+                                    &lt;h2 className=&quot;text-5xl font-cinzel text-gold mb-6&quot;&gt;Heart of Gryffindor&lt;/h2&gt;
+                                    &lt;p className=&quot;text-xl text-slate-300 italic&quot;&gt;&quot;Where dwell the brave at heart. Your daring, nerve, and chivalry set you apart... as theirs, forever.&quot;&lt;/p&gt;
+                                    &lt;div className=&quot;mt-8 text-6xl&quot;&gt;ð¦ â¤ï¸&lt;/div&gt;
+                                &lt;/${motion.div}&gt;
+                            `}
+                        &lt;/${AnimatePresence}&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            `;
+        };
+
+        const Page3 = ({ onInteract }) =&gt; {
+            const [brewing, setBrewing] = useState(false);
+            const [count, setCount] = useState(0);
+            const items = [{id:1, icon:'ð¸'}, {id:2, icon:'â¨'}, {id:3, icon:'ð§'}];
+
+            const drop = (id) =&gt; {
+                setCount(c =&gt; {
+                    const next = c + 1;
+                    if (next &gt;= 3) setBrewing(true);
+                    return next;
+                });
+                onInteract();
+            };
+
+            return html`
+                &lt;div className=&quot;page-container bg-slate-950&quot;&gt;
+                    &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+                        &lt;div className=&quot;flex gap-12 mb-24&quot;&gt;
+                            ${items.map(item =&gt; html`
+                                &lt;${motion.div}
+                                    key=${item.id}
+                                    drag
+                                    dragSnapToOrigin
+                                    onDragEnd=${(_, info) =&gt; { if (info.point.y &gt; 400) drop(item.id); }}
+                                    className=&quot;w-24 h-24 bg-gold/10 border border-gold/40 rounded-full flex items-center justify-center text-4xl cursor-grab active:cursor-grabbing shadow-lg&quot;
+                                &gt;
+                                    ${item.icon}
+                                &lt;/${motion.div}&gt;
+                            `)}
+                        &lt;/div&gt;
+                        &lt;div className=&quot;relative&quot;&gt;
+                            &lt;${motion.div} 
+                                animate=${brewing ? { rotate: 360, borderColor: '#f472b6' } : {}}
+                                transition=${{ repeat: Infinity, duration: 6, ease: &quot;linear&quot; }}
+                                className=&quot;w-80 h-80 border-[12px] border-slate-700 rounded-full bg-black shadow-[0_0_80px_rgba(255,255,255,0.05)] flex items-center justify-center overflow-hidden&quot;
+                            &gt;
+                                ${brewing ? html`
+                                    &lt;div className=&quot;absolute inset-0 flex flex-wrap justify-center content-center gap-6&quot;&gt;
+                                        ${[...Array(15)].map((_, i) =&gt; html`
+                                            &lt;${motion.span} 
+                                                key=${i}
+                                                animate=${{ y: [-20, -100], opacity: [0, 1, 0] }}
+                                                transition=${{ repeat: Infinity, duration: 2, delay: i * 0.2 }}
+                                                className=&quot;text-pink-400 text-3xl&quot;
+                                            &gt;â¤ï¸&lt;/${motion.span}&gt;
+                                        `)}
+                                    &lt;/div&gt;
+                                ` : html`&lt;span className=&quot;text-slate-500 font-cinzel&quot;&gt;The Cauldron Awaits&lt;/span&gt;`}
+                            &lt;/${motion.div}&gt;
+                            &lt;p className=&quot;mt-12 text-center text-gold font-cinzel text-xl uppercase tracking-widest&quot;&gt;
+                                ${brewing ? 'The Potion of Pure Love is Ready' : 'Drag the ingredients into the brew'}
+                            &lt;/p&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            `;
+        };
+
+        const Page4 = () =&gt; html`
+            &lt;div className=&quot;page-container parchment-bg&quot;&gt;
+                &lt;div className=&quot;max-w-2xl text-center&quot;&gt;
+                    &lt;h2 className=&quot;text-5xl font-cinzel text-slate-800 mb-12 tracking-tighter&quot;&gt;The Marauder's Map&lt;/h2&gt;
+                    &lt;div className=&quot;space-y-6 font-serif italic text-2xl text-slate-700&quot;&gt;
+                        ${[
+                            &quot;Messrs Moony, Wormtail, Padfoot, and Prongs&quot;,
+                            &quot;Are proud to present...&quot;,
+                            &quot;The Secret Path to Your Heart.&quot;,
+                            &quot;ð£ ð£ ð£&quot;,
+                            &quot;I solemnly swear that I am&quot;,
+                            &quot;deeply in love.&quot;
+                        ].map((line, i) =&gt; html`
+                            &lt;${motion.p} key=${i} initial=${{ opacity: 0, x: -20 }} animate=${{ opacity: 1, x: 0 }} transition=${{ delay: 1 + i * 0.7 }}&gt;
+                                ${line}
+                            &lt;/${motion.p}&gt;
+                        `)}
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        `;
+
+        const Page5 = ({ onInteract }) =&gt; {
+            const [active, setActive] = useState(false);
+            return html`
+                &lt;div className=&quot;page-container bg-black&quot;&gt;
+                    &lt;div className=&quot;flex flex-col items-center&quot;&gt;
+                        &lt;div className=&quot;relative cursor-pointer p-4 border-8 border-gold/40 rounded-xl&quot; onClick=${() =&gt; { setActive(true); onInteract(); }}&gt;
+                            &lt;div className=&quot;w-72 h-[450px] overflow-hidden rounded-lg bg-slate-900 relative shadow-[0_0_60px_rgba(212,175,55,0.3)]&quot;&gt;
+                                &lt;${motion.img} 
+                                    src=&quot;https://picsum.photos/seed/magic/600/1000&quot; 
+                                    animate=${{ filter: active ? 'blur(0px) grayscale(0)' : 'blur(40px) grayscale(1)' }}
+                                    transition=${{ duration: 4 }}
+                                    className=&quot;w-full h-full object-cover&quot;
+                                /&gt;
+                                ${!active &amp;&amp; html`
+                                    &lt;div className=&quot;absolute inset-0 flex items-center justify-center text-center p-6 text-gold font-cinzel text-lg bg-black/40&quot;&gt;
+                                        Touch the silver glass to see your soul's desire...
+                                    &lt;/div&gt;
+                                `}
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                        &lt;${motion.p} animate=${{ opacity: active ? 1 : 0 }} className=&quot;mt-8 text-gold font-cinzel text-2xl italic tracking-wide&quot;&gt;
+                            &quot;I show not your face but your heart's desire.&quot;
+                        &lt;/${motion.p}&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            `;
+        };
+
+        const Page6 = ({ onInteract }) =&gt; {
+            const [cast, setCast] = useState(false);
+            return html`
+                &lt;div className=&quot;page-container bg-slate-950 overflow-hidden&quot;&gt;
+                    ${!cast ? html`
+                        &lt;${motion.button}
+                            whileHover=${{ scale: 1.1, boxShadow: '0 0 40px rgba(255,255,255,0.4)' }}
+                            onClick=${() =&gt; { setCast(true); onInteract(); }}
+                            className=&quot;px-12 py-5 bg-white/5 border-2 border-white text-white font-cinzel text-3xl tracking-widest rounded-full transition-colors hover:bg-white hover:text-black&quot;
+                        &gt;
+                            EXPECTO PATRONUM
+                        &lt;/${motion.button}&gt;
+                    ` : html`
+                        &lt;div className=&quot;relative flex flex-col items-center&quot;&gt;
+                            &lt;${motion.div} 
+                                initial=${{ scale: 0, opacity: 0 }} animate=${{ scale: [1, 1.3, 1], opacity: 0.4 }} transition=${{ repeat: Infinity, duration: 3 }}
+                                className=&quot;w-[500px] h-[500px] bg-cyan-400 rounded-full blur-[120px]&quot;
+                            /&gt;
+                            &lt;${motion.div} initial=${{ y: 50, opacity: 0 }} animate=${{ y: 0, opacity: 1 }} className=&quot;absolute inset-0 flex items-center justify-center&quot;&gt;
+                                &lt;span className=&quot;text-[12rem] drop-shadow-[0_0_40px_white] brightness-200 contrast-150&quot;&gt;ð¦&lt;/span&gt;
+                            &lt;/${motion.div}&gt;
+                            &lt;p className=&quot;mt-16 text-cyan-100 font-vibes text-5xl animate-pulse text-center&quot;&gt;Your love is my happiest memory.&lt;/p&gt;
+                        &lt;/div&gt;
+                    `}
+                &lt;/div&gt;
+            `;
+        };
+
+        const Page7 = ({ onInteract }) =&gt; {
+            const [open, setOpen] = useState(false);
+            return html`
+                &lt;div className=&quot;page-container bg-[#2d1e1e]&quot;&gt;
+                    &lt;${motion.div} 
+                        onClick=${() =&gt; { setOpen(true); onInteract(); }}
+                        animate=${open ? { rotateY: 180, scale: 1.1 } : { scale: 1 }}
+                        className=&quot;w-80 h-56 bg-white rounded-sm shadow-2xl relative cursor-pointer overflow-visible&quot;
+                    &gt;
+                        ${!open ? html`
+                            &lt;div className=&quot;absolute inset-0 flex items-center justify-center&quot;&gt;
+                                &lt;div className=&quot;w-16 h-16 bg-red-800 rounded-full border-4 border-red-900 shadow-lg flex items-center justify-center text-white font-cinzel font-bold text-2xl&quot;&gt;H&lt;/div&gt;
+                            &lt;/div&gt;
+                        ` : html`
+                            &lt;${motion.div} initial=${{ y: 0 }} animate=${{ y: -120 }} className=&quot;absolute top-0 left-2 right-2 h-full bg-[#fcfcfc] p-8 shadow-2xl border border-slate-100&quot;&gt;
+                                &lt;h3 className=&quot;font-vibes text-3xl text-slate-800 mb-4&quot;&gt;My Dearest...&lt;/h3&gt;
+                                &lt;p className=&quot;font-serif italic text-slate-700 text-xl leading-relaxed&quot;&gt;
+                                    &quot;I would follow you into the Forbidden Forest without a wand. Meet me under the stars?&quot;
+                                &lt;/p&gt;
+                                &lt;p className=&quot;mt-6 text-right font-vibes text-2xl text-red-800&quot;&gt;â Forever Yours&lt;/p&gt;
+                            &lt;/${motion.div}&gt;
+                        `}
+                    &lt;/${motion.div}&gt;
+                    &lt;p className=&quot;absolute bottom-20 text-gold font-cinzel text-lg&quot;&gt;Owl post has arrived for you...&lt;/p&gt;
+                &lt;/div&gt;
+            `;
+        };
+
+        const Page8 = () =&gt; {
+            const [vow, setVow] = useState(&quot;&quot;);
+            const [name, setName] = useState(&quot;&quot;);
+            const [loading, setLoading] = useState(false);
+
+            const generate = async () =&gt; {
+                if (!name) return;
+                setLoading(true);
+                try {
+                    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+                    const res = await ai.models.generateContent({
+                        model: 'gemini-3-flash-preview',
+                        contents: `Write a very short, poetic 2-sentence Harry Potter themed Valentine's vow for ${name}. Include &quot;Always&quot; and &quot;Magic&quot;.`,
+                    });
+                    setVow(res.text || &quot;Always. Our magic is unbreakable.&quot;);
+                } catch {
+                    setVow(&quot;To the one who holds my magic. Always.&quot;);
+                }
+                setLoading(false);
+            };
+
+            return html`
+                &lt;div className=&quot;page-container bg-black text-center relative&quot;&gt;
+                    &lt;div className=&quot;max-w-xl relative z-10 px-8&quot;&gt;
+                        &lt;h2 className=&quot;text-6xl font-vibes text-gold mb-12&quot;&gt;The Unbreakable Vow&lt;/h2&gt;
+                        ${!vow ? html`
+                            &lt;div className=&quot;space-y-8&quot;&gt;
+                                &lt;input 
+                                    type=&quot;text&quot; value=${name} onChange=${e =&gt; setName(e.target.value)} 
+                                    placeholder=&quot;WIZARD NAME&quot;
+                                    className=&quot;w-full bg-transparent border-b-2 border-gold text-gold text-3xl font-cinzel outline-none text-center p-4 placeholder:text-gold/20&quot;
+                                /&gt;
+                                &lt;button 
+                                    onClick=${generate} disabled=${loading || !name}
+                                    className=&quot;px-12 py-4 bg-gold text-black font-cinzel text-xl rounded hover:bg-white transition-all disabled:opacity-50&quot;
+                                &gt;
+                                    ${loading ? &quot;BREWING SPELL...&quot; : &quot;SEAL THE VOW&quot;}
+                                &lt;/button&gt;
+                            &lt;/div&gt;
+                        ` : html`
+                            &lt;${motion.div} initial=${{ opacity: 0, scale: 0.9 }} animate=${{ opacity: 1, scale: 1 }}&gt;
+                                &lt;p className=&quot;text-4xl text-gold font-vibes leading-relaxed italic mb-16&quot;&gt;&quot;${vow}&quot;&lt;/p&gt;
+                                &lt;button onClick=${() =&gt; { setVow(&quot;&quot;); setName(&quot;&quot;); }} className=&quot;text-gold/40 font-cinzel text-sm border border-gold/20 px-6 py-2&quot;&gt;RECAST&lt;/button&gt;
+                            &lt;/${motion.div}&gt;
+                        `}
+                    &lt;/div&gt;
+                    &lt;div className=&quot;absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.08)_0%,transparent_70%)]&quot; /&gt;
+                &lt;/div&gt;
+            `;
+        };
+
+        // --- Main App ---
+
+        function App() {
+            const [page, setPage] = useState(0);
+            const [isMuted, setIsMuted] = useState(true);
+            const [started, setStarted] = useState(false);
+            const ambient = useRef(null);
+
+            useEffect(() =&gt; {
+                ambient.current = new Audio(CONFIG.SFX_PATHS.AMBIENT);
+                ambient.current.loop = true;
+                return () =&gt; ambient.current.pause();
+            }, []);
+
+            useEffect(() =&gt; {
+                if (!ambient.current) return;
+                ambient.current.muted = isMuted;
+                if (!isMuted &amp;&amp; started) {
+                    ambient.current.play().catch(() =&gt; {});
+                } else {
+                    ambient.current.pause();
+                }
+            }, [isMuted, started]);
+
+            const playSFX = useCallback((url) =&gt; {
+                if (isMuted || !url) return;
+                const a = new Audio(url);
+                a.play().catch(() =&gt; {});
+            }, [isMuted]);
+
+            const navigate = (dir) =&gt; {
+                const n = page + dir;
+                if (n &gt;= 0 &amp;&amp; n &lt; 8) {
+                    playSFX(CONFIG.SFX_PATHS.WHOOSH);
+                    setPage(n);
+                    setTimeout(() =&gt; playSFX(CONFIG.STORY_PAGES[n].uniqueSoundUrl), 600);
+                }
+            };
+
+            const interact = () =&gt; {
+                playSFX(CONFIG.SFX_PATHS.SPARKLE);
+            };
+
+            return html`
+                &lt;div className=&quot;relative w-full h-screen bg-black select-none&quot;&gt;
+                    &lt;${SnitchMute} isMuted=${isMuted} toggle=${() =&gt; { setIsMuted(!isMuted); setStarted(true); }} /&gt;
+                    
+                    ${!started &amp;&amp; html`
+                        &lt;div className=&quot;fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-sm&quot;&gt;
+                            &lt;${motion.div} initial=${{ opacity: 0 }} animate=${{ opacity: 1 }} className=&quot;text-center p-12 border border-gold/30 rounded-2xl bg-slate-950/50&quot;&gt;
+                                &lt;h1 className=&quot;text-6xl font-cinzel text-gold mb-4 tracking-tighter&quot;&gt;A Wizarding Valentine&lt;/h1&gt;
+                                &lt;p className=&quot;text-xl text-slate-400 font-serif italic mb-12&quot;&gt;&quot;Every wizard has their magic, but you are mine.&quot;&lt;/p&gt;
+                                &lt;button 
+                                    onClick=${() =&gt; { setStarted(true); setIsMuted(false); playSFX(CONFIG.SFX_PATHS.WHOOSH); }}
+                                    className=&quot;px-16 py-5 bg-gold text-black font-cinzel text-2xl rounded-full transition-all hover:scale-105 hover:bg-white shadow-[0_0_40px_rgba(212,175,55,0.3)]&quot;
+                                &gt;
+                                    OPEN THE MAP
+                                &lt;/button&gt;
+                            &lt;/${motion.div}&gt;
+                        &lt;/div&gt;
+                    `}
+
+                    &lt;${AnimatePresence} mode=&quot;wait&quot;&gt;
+                        &lt;${motion.div}
+                            key=${page}
+                            initial=${{ opacity: 0, scale: 1.05 }} animate=${{ opacity: 1, scale: 1 }} exit=${{ opacity: 0, scale: 0.95 }}
+                            transition=${{ duration: 0.8 }}
+                            className=&quot;absolute inset-0&quot;
+                        &gt;
+                            ${page === 0 &amp;&amp; html`&lt;${Page1} /&gt;`}
+                            ${page === 1 &amp;&amp; html`&lt;${Page2} onInteract=${interact} /&gt;`}
+                            ${page === 2 &amp;&amp; html`&lt;${Page3} onInteract=${interact} /&gt;`}
+                            ${page === 3 &amp;&amp; html`&lt;${Page4} /&gt;`}
+                            ${page === 4 &amp;&amp; html`&lt;${Page5} onInteract=${interact} /&gt;`}
+                            ${page === 5 &amp;&amp; html`&lt;${Page6} onInteract=${interact} /&gt;`}
+                            ${page === 6 &amp;&amp; html`&lt;${Page7} onInteract=${interact} /&gt;`}
+                            ${page === 7 &amp;&amp; html`&lt;${Page8} /&gt;`}
+                        &lt;/${motion.div}&gt;
+                    &lt;/${AnimatePresence}&gt;
+
+                    &lt;div className=&quot;fixed bottom-12 left-0 w-full flex justify-center items-center gap-16 z-50 pointer-events-none&quot;&gt;
+                        &lt;${NavButton} direction=&quot;prev&quot; disabled=${page === 0} onClick=${() =&gt; navigate(-1)} /&gt;
+                        &lt;span className=&quot;text-gold font-cinzel text-sm tracking-widest px-6 py-2 bg-black/80 rounded-full border border-gold/20 backdrop-blur-sm shadow-xl&quot;&gt;
+                            PAGE ${page + 1} / 8
+                        &lt;/span&gt;
+                        &lt;${NavButton} direction=&quot;next&quot; disabled=${page === 7} onClick=${() =&gt; navigate(1)} /&gt;
+                    &lt;/div&gt;
+
+                    &lt;div className=&quot;fixed top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gold/40 to-transparent&quot; /&gt;
+                    &lt;div className=&quot;fixed bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gold/40 to-transparent&quot; /&gt;
+                &lt;/div&gt;
+            `;
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(html`&lt;${App} /&gt;`);
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</body>
+</html>
